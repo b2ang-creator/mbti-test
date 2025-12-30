@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>캐릭터 MBTI 테스트</title>
+  <style>
+    body {
+      font-family: Pretendard, Arial, sans-serif;
+      background: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+    .container {
+      background: #fff;
+      width: 420px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .progress {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+    .question {
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eee;
+    }
+    .result {
+      text-align: center;
+    }
+    .result h2 {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>캐릭터 MBTI 테스트</h1>
+    <div id="app"></div>
+  </div>
+
+<script>
+const questions = [
+  { axis: "FT", q: "회사 후임의 보고서가 맘에 안 든다", A: "그래도 열심히 일했는데… 수고했다고 한다", B: "밤샌 건 샌 거고 못한 건 못한 거야!" },
+  { axis: "SN", q: "걷다 보니 처음 보는 낯선 길이다", A: "어딘지도 모르는데 돌아가자..", B: "오히려 좋아" },
+  { axis: "IE", q: "오늘 파티에 나만 오면 된다고?", A: "지금 지구가 멸망했으면 좋겠다", B: "그럼 내가 주인공인가?" },
+  { axis: "PJ", q: "여행 중 계획이 변경된다면?", A: "오히려 좋아", B: "그럼 예상대로 플랜 B로 가지 뭐" },
+  { axis: "IE", q: "신입생 환영회에서 자기소개를 시킨다", A: "안ㄴ뇽허삽나ㄲㅏ", B: "안녕!! 안녕!!! 안녕하십니까!!!!!!" },
+  { axis: "PJ", q: "휴대폰 배터리가 15%다", A: "오 집까진 버티겠다", B: "헐 충전 안 됐나 보다" },
+  { axis: "PJ", q: "단톡방 알림이 50개 쌓였다", A: "요약 좀", B: "아 이런 일이 있었다고?" },
+  { axis: "SN", q: "오랜만에 셀카를 찍었다", A: "얼굴에 뭐가 난 거야..", B: "오늘 느낌 좋은데?" },
+  { axis: "SN", q: "누군가 장난 섞인 말을 했다", A: "(오.. 좀 치네?)", B: "장난을 던진 의도가 뭘까?" },
+  { axis: "FT", q: "직원이 계속 같은 실수를 한다", A: "괜찮아요. 긴장하지 말고 세수 한 번 해요~", B: "내가 아까 말하지 않았나?" },
+  { axis: "IE", q: "2시간 수다 후 집에 가는 길", A: "와 집 가서 씻고 누우면 천국이겠다..", B: "어 잘 가고, 전화해!!!" },
+  { axis: "FT", q: "필요한 것과 다른 선물을 받았다", A: "와 진짜 필요했던 건데! 고마워 ㅎㅎ", B: "나한테 물어보고 사지 그랬어" }
+];
+
+const characters = {
+  ESTJ: "빵소",
+  ENFP: "꾸카",
+  INFJ: "코끼이",
+  INTJ: "삼토끼",
+  ESFP: "네굴",
+  ESFJ: "오오리",
+  ESTP: "식스픽",
+  INTP: "칠개",
+  INFP: "팔곰",
+  ISTJ: "구기린",
+  ENTP: "테니찌",
+  ISTP: "야구냥",
+  ENFJ: "야구곰",
+  ISFJ: "농구바라",
+  ENTJ: "(침착한) 빵소",
+  ISFP: "식스픽(개명전 육돼지)"
+};
+
+let index = 0;
+const score = { F:0, T:0, S:0, N:0, I:0, E:0, P:0, J:0 };
+
+const app = document.getElementById("app");
+
+function render() {
+  if (index >= questions.length) {
+    return showResult();
+  }
+  const { q, A, B, axis } = questions[index];
+  app.innerHTML = `
+    <div class="progress">${index + 1} / ${questions.length}</div>
+    <div class="question">${q}</div>
+    <button onclick="answer('${axis}', 'A')">${A}</button>
+    <button onclick="answer('${axis}', 'B')">${B}</button>
+  `;
+}
+
+function answer(axis, choice) {
+  if (axis === "FT") score[choice === "A" ? "F" : "T"]++;
+  if (axis === "SN") score[choice === "A" ? "S" : "N"]++;
+  if (axis === "IE") score[choice === "A" ? "I" : "E"]++;
+  if (axis === "PJ") score[choice === "A" ? "P" : "J"]++;
+  index++;
+  render();
+}
+
+function showResult() {
+  const mbti =
+    (score.I >= 2 ? "I" : "E") +
+    (score.S >= 2 ? "S" : "N") +
+    (score.F >= 2 ? "F" : "T") +
+    (score.P >= 2 ? "P" : "J");
+
+app.innerHTML = `
+  <div class="result">
+    <h2>당신의 MBTI는</h2>
+    <h1>${mbti}</h1>
+    <p><strong>${characters[mbti]}</strong></p>
+    <p style="margin-top:10px; color:#555;">
+      ${descriptions[mbti]}
+    </p>
+  </div>
+`;
+
+}
+
+render();
+</script>
+</body>
+</html>
+const descriptions = {
+  ESTJ: "말은 거칠어도 일은 끝까지 책임지는 타입",
+  ENFP: "항상 문제를 만들지만 미워할 수 없는 매력",
+  INFJ: "내가 스스로 세상과 거리두는 타입",
+  INTJ: "완벽을 추구하는 자기관리 끝판왕",
+  ESFP: "사랑 얘기만 나오면 심장이 요동치는 로맨티스트",
+  ESFJ: "모두의 에너지를 끌어올리는 인간 응원봉",
+  ESTP: "돈과 기회를 사랑하는 현실 감각 MAX",
+  INTP: "묵묵히 맡은 일을 다 끝내는 성실한 시골 소년",
+  INFP: "조용하지만 팀을 지켜보는 감성 힐러",
+  ISTJ: "차갑지만 믿고 맡기는 완벽한 일잘러",
+  ENTP: "어디서든 판을 바꾸는 분위기 전환 담당",
+  ISTP: "쿨한 척하지만 숨기지 못하는 질투왕",
+  ENFJ: "둔하지만 마음만큼은 누구보다 따뜻한 리더형",
+  ISFJ: "티 안내고 챙겨주는 조용한 천사",
+  ENTJ: "앞으로 나아간 뒤에 혼자서 가장 많이 돌아보는 타입",
+  ISFP: "조용한데, 자기 기준은 분명한 타입"
+};
